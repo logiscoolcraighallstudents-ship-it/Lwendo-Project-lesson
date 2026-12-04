@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fire, Plant, Water — Royal Forest Duel | Logiscool Scoolcode Game</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel & MedievalSharp for royal medieval headers, Plus Jakarta Sans for readable UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Crimson+Text:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Cinzel', 'serif'],
+                        medieval: ['Crimson Text', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        realm: {
+                            950: '#0b0514',
+                            900: '#150a26',
+                            800: '#231140',
+                            700: '#351961',
+                            600: '#4c248a',
+                        },
+                        gold: {
+                            200: '#fef08a',
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 22px rgba(234, 179, 8, 0.35), inset 0 0 12px rgba(168, 85, 247, 0.25)' },
+                            '50%': { boxShadow: '0 0 40px rgba(234, 179, 8, 0.7), inset 0 0 18px rgba(168, 85, 247, 0.4)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Royal Medieval Twilight Forest Styling */
+        body {
+            background-color: #0b0514;
+            background-image: 
+                radial-gradient(circle at 20% 12%, rgba(88, 28, 135, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 82% 32%, rgba(126, 34, 206, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(234, 179, 8, 0.14) 0%, transparent 55%);
+            color: #f3e8ff;
+            overflow-x: hidden;
+        }
+
+        /* Ornate Medieval Stone & Velvet Panel */
+        .medieval-panel {
+            background: linear-gradient(165deg, rgba(35, 17, 64, 0.85), rgba(15, 7, 30, 0.92));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(250, 204, 21, 0.3);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(250, 204, 21, 0.2);
+        }
+
+        .medieval-crest-border {
+            position: relative;
+            border: 2px solid rgba(250, 204, 21, 0.42);
+            box-shadow: 0 0 0 4px rgba(21, 10, 38, 0.9), 0 0 0 5px rgba(168, 85, 247, 0.35);
+        }
+
+        /* Royal Decree Speech Bubble */
+        .speech-bubble {
+            position: relative;
+            background: linear-gradient(145deg, rgba(46, 20, 84, 0.96), rgba(21, 10, 38, 0.98));
+            border: 1.5px solid rgba(250, 204, 21, 0.55);
+        }
+
+        @media (min-width: 768px) {
+            .speech-bubble::before {
+                content: '';
+                position: absolute;
+                left: -14px;
+                top: 40px;
+                border-width: 12px 14px 12px 0;
+                border-style: solid;
+                border-color: transparent rgba(250, 204, 21, 0.55) transparent transparent;
+            }
+            .speech-bubble::after {
+                content: '';
+                position: absolute;
+                left: -12px;
+                top: 41px;
+                border-width: 11px 13px 11px 0;
+                border-style: solid;
+                border-color: transparent #271248 transparent transparent;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .speech-bubble::before {
+                content: '';
+                position: absolute;
+                top: -14px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-width: 0 12px 14px 12px;
+                border-style: solid;
+                border-color: transparent transparent rgba(250, 204, 21, 0.55) transparent;
+            }
+            .speech-bubble::after {
+                content: '';
+                position: absolute;
+                top: -12px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-width: 0 11px 13px 11px;
+                border-style: solid;
+                border-color: transparent transparent #271248 transparent;
+            }
+        }
+
+        /* Enchanted Purple & Gold Fireflies */
+        .firefly {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: drift linear infinite;
+        }
+
+        @keyframes drift {
+            0% {
+                transform: translateY(105vh) translateX(0) scale(0.8);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.9;
+            }
+            80% {
+                opacity: 0.75;
+            }
+            100% {
+                transform: translateY(-10vh) translateX(45px) scale(1.2);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-400 selection:text-realm-950">
+
+    <!-- Ambient Enchanted Forest Fireflies Container -->
+    <div id="fireflies-container" aria-hidden="true"></div>
+
+    <!-- Royal Medieval Top Navigation Bar -->
+    <header class="sticky top-0 z-40 medieval-panel border-b border-gold-400/25">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 via-violet-800 to-realm-950 flex items-center justify-center shadow-lg border border-gold-400/50 group-hover:scale-105 transition-transform">
+                    <span class="text-lg">⚜️</span>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-base sm:text-lg tracking-wide text-purple-50 block leading-none">Fire, Plant, Water</span>
+                    <span class="text-[11px] uppercase tracking-widest text-gold-400 font-semibold">Logiscool Royal Edition</span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-purple-200/85">
+                <a href="#princess-guide" class="hover:text-gold-300 transition-colors">The Royal Princess</a>
+                <a href="#elemental-rules" class="hover:text-gold-300 transition-colors">Laws of Magic</a>
+                <a href="#practice-duel" class="hover:text-gold-300 transition-colors">Training Grounds</a>
+            </nav>
+
+            <a href="https://scoolcode.com/ide/6b099300ba6fcccd66a6a3ce?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6b099300ba6fcccd66a6a3ce" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-gold-400 via-amber-400 to-yellow-500 text-realm-950 font-extrabold text-xs sm:text-sm shadow-md border border-gold-200 hover:brightness-110 active:scale-95 transition-all">
+                <span>Play on Logiscool</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- HERO SECTION -->
+        <section class="pt-12 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto text-center">
+                <!-- Medieval Heraldic Badge -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-realm-800/90 border border-gold-400/40 text-gold-300 text-xs sm:text-sm font-semibold mb-6 shadow-inner">
+                    <span class="w-2 h-2 rounded-full bg-purple-400 animate-ping"></span>
+                    <span>Forged in Logiscool Scoolcode • Twilight Realm</span>
+                </div>
+
+                <!-- Main Headline -->
+                <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-tight mb-6 drop-shadow-md">
+                    Fire, Plant, Water:<br>
+                    <span class="bg-gradient-to-r from-gold-300 via-purple-300 to-fuchsia-300 bg-clip-text text-transparent">
+                        The Royal Forest Tournament
+                    </span>
+                </h1>
+
+                <!-- Descriptive Subtitle -->
+                <p class="max-w-2xl mx-auto text-base sm:text-lg md:text-xl text-purple-100/85 leading-relaxed mb-10">
+                    Enter an ancient twilight woodland where medieval knights and mages battle with nature’s elements instead of Rock, Paper, Scissors. Guided by the <strong class="text-gold-300">Royal Forest Princess</strong> beside the arena, wield <span class="text-orange-400 font-semibold">Fire</span>, <span class="text-emerald-400 font-semibold">Plant</span>, and <span class="text-sky-400 font-semibold">Water</span> to claim honor!
+                </p>
+
+                <!-- Primary CTA Buttons & Link Copy -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+                    <a href="https://scoolcode.com/ide/6b099300ba6fcccd66a6a3ce?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6b099300ba6fcccd66a6a3ce" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-gold-400 via-amber-400 to-yellow-500 text-realm-950 font-extrabold text-base sm:text-lg shadow-xl border-2 border-gold-200 animate-pulse-glow hover:scale-[1.03] active:scale-95 transition-all">
+                        <span class="text-2xl">⚔️</span>
+                        <span>Enter the Realm &amp; Play on Logiscool</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </a>
+
+                    <a href="#practice-duel" 
+                       class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl medieval-panel hover:bg-realm-800 text-purple-100 font-semibold text-base border border-purple-400/40 transition-all">
+                        <span>🛡️ Practice at Training Grounds</span>
+                    </a>
+                </div>
+
+                <!-- Subtle Direct URL Bar with Copy Button -->
+                <div class="max-w-lg mx-auto flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-realm-950/90 border border-purple-500/30 text-xs text-purple-300/80">
+                    <span class="truncate select-all font-mono">https://scoolcode.com/ide/6b099300ba6fcccd66a6a3ce...</span>
+                    <button id="copy-link-btn" onclick="copyGameLink()" class="shrink-0 px-2.5 py-1 rounded-lg bg-purple-800/80 hover:bg-purple-700 text-purple-100 font-medium border border-gold-400/30 transition-colors flex items-center gap-1.5">
+                        <span id="copy-icon">📜</span>
+                        <span id="copy-text">Copy Link</span>
+                    </button>
+                </div>
+
+                <!-- Three Floating Medieval Elemental Crests -->
+                <div class="mt-14 grid grid-cols-3 gap-3 sm:gap-6 max-w-xl mx-auto">
+                    <div class="medieval-panel rounded-2xl p-4 text-center border-orange-500/40 animate-float">
+                        <div class="text-3xl sm:text-4xl mb-1.5">🔥</div>
+                        <div class="font-display font-bold text-orange-300 text-sm sm:text-base">Dragon Fire</div>
+                        <div class="text-[11px] text-purple-200/70">Blazing Flame</div>
+                    </div>
+                    <div class="medieval-panel rounded-2xl p-4 text-center border-emerald-500/40 animate-float-delayed">
+                        <div class="text-3xl sm:text-4xl mb-1.5">🌿</div>
+                        <div class="font-display font-bold text-emerald-300 text-sm sm:text-base">Elder Plant</div>
+                        <div class="text-[11px] text-purple-200/70">Thorny Vine</div>
+                    </div>
+                    <div class="medieval-panel rounded-2xl p-4 text-center border-sky-500/40 animate-float">
+                        <div class="text-3xl sm:text-4xl mb-1.5">💧</div>
+                        <div class="font-display font-bold text-sky-300 text-sm sm:text-base">Mystic Water</div>
+                        <div class="text-[11px] text-purple-200/70">Sacred Spring</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MEET THE BLACK ROYAL FOREST PRINCESS SECTION -->
+        <section id="princess-guide" class="py-16 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-12">
+                    <span class="text-gold-400 font-semibold text-xs uppercase tracking-widest">Your Sovereign Guide &amp; Arbiter</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Meet the Royal Forest Princess</h2>
+                    <p class="text-purple-100/80 max-w-2xl mx-auto mt-3 text-sm sm:text-base">
+                        Standing beside the moss-covered stone arena, the Princess decrees the ancient rules of the realm and proclaims whether you have <span class="text-emerald-300 font-semibold">won</span>, <span class="text-rose-300 font-semibold">lost</span>, or struck a <span class="text-gold-300 font-semibold">tie</span>!
+                    </p>
+                </div>
+
+                <!-- Interactive Princess Showcase Card -->
+                <div class="medieval-panel medieval-crest-border rounded-3xl p-6 sm:p-10">
+                    <div class="flex flex-col md:flex-row items-center gap-8">
+                        
+                        <!-- Left Side: Custom Illustrated SVG Black Royal Forest Princess -->
+                        <div class="w-48 sm:w-56 shrink-0 flex flex-col items-center">
+                            <div class="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-b from-purple-800/90 via-realm-900 to-realm-950 border-2 border-gold-400/70 shadow-2xl flex items-center justify-center overflow-hidden">
+                                <!-- Royal Twilight Aura -->
+                                <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_28%,rgba(250,204,21,0.32),transparent_70%)]"></div>
+                                
+                                <!-- Custom Stylized SVG Black Forest Princess -->
+                                <svg viewBox="0 0 200 200" class="w-full h-full relative z-10" aria-label="Illustrated Black Forest Princess Character">
+                                    <!-- Voluminous Coily / Braided Dark Hair Back -->
+                                    <circle cx="62" cy="86" r="18" fill="#180c24"/>
+                                    <circle cx="138" cy="86" r="18" fill="#180c24"/>
+                                    <circle cx="56" cy="106" r="19" fill="#180c24"/>
+                                    <circle cx="144" cy="106" r="19" fill="#180c24"/>
+                                    <circle cx="60" cy="126" r="17" fill="#180c24"/>
+                                    <circle cx="140" cy="126" r="17" fill="#180c24"/>
+                                    <path d="M55 75 C42 110, 44 155, 62 182 L138 182 C156 155, 158 110, 145 75 Z" fill="#180c24"/>
+
+                                    <!-- Royal Purple Medieval Gown with Puffed Sleeves -->
+                                    <ellipse cx="56" cy="148" rx="18" ry="14" fill="#6b21a8" stroke="#facc15" stroke-width="1.5"/>
+                                    <ellipse cx="144" cy="148" rx="18" ry="14" fill="#6b21a8" stroke="#facc15" stroke-width="1.5"/>
+                                    <path d="M62 134 Q100 124 138 134 L156 196 L44 196 Z" fill="#581c87"/>
+                                    <!-- Lavender & Gold Brocade Corset Panel -->
+                                    <path d="M80 134 L100 168 L120 134 L130 196 L70 196 Z" fill="#7e22ce"/>
+                                    <path d="M78 134 L100 168 L122 134" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+                                    <!-- Gold Corset Lacing -->
+                                    <line x1="92" y1="146" x2="108" y2="146" stroke="#fde047" stroke-width="1.8"/>
+                                    <line x1="94" y1="154" x2="106" y2="154" stroke="#fde047" stroke-width="1.8"/>
+                                    
+                                    <!-- Neck (Rich Warm Dark Brown Skin Tone) -->
+                                    <rect x="91" y="114" width="18" height="22" rx="8" fill="#5c331d"/>
+                                    <!-- Gold Royal Necklace -->
+                                    <path d="M86 128 Q100 137 114 128" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>
+                                    <circle cx="100" cy="133" r="3" fill="#c084fc"/>
+
+                                    <!-- Face (Rich Warm Dark Brown Skin Tone) -->
+                                    <path d="M68 82 C68 58, 132 58, 132 82 C132 108, 116 122, 100 122 C84 122, 68 108, 68 82 Z" fill="#6b3e26"/>
+                                    
+                                    <!-- Soft Warm Cheek Highlights -->
+                                    <ellipse cx="79" cy="98" rx="6" ry="3.5" fill="#9a4e36" opacity="0.65"/>
+                                    <ellipse cx="121" cy="98" rx="6" ry="3.5" fill="#9a4e36" opacity="0.65"/>
+                                    
+                                    <!-- Expressive Dark Eyes with Catchlights -->
+                                    <circle cx="85" cy="88" r="4.8" fill="#14091f"/>
+                                    <circle cx="86.5" cy="86.5" r="1.6" fill="#ffffff"/>
+                                    <circle cx="115" cy="88" r="4.8" fill="#14091f"/>
+                                    <circle cx="116.5" cy="86.5" r="1.6" fill="#ffffff"/>
+                                    
+                                    <!-- Eyebrows -->
+                                    <path d="M78 80 Q85 77 91 80" fill="none" stroke="#180c24" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M109 80 Q115 77 122 80" fill="none" stroke="#180c24" stroke-width="2" stroke-linecap="round"/>
+
+                                    <!-- Warm Royal Smile -->
+                                    <path id="princess-mouth" d="M92 104 Q100 112 108 104" fill="none" stroke="#2d120b" stroke-width="2.5" stroke-linecap="round"/>
+                                    
+                                    <!-- Coily Crown Puff / Braided Top Hairline -->
+                                    <circle cx="100" cy="42" r="21" fill="#180c24"/>
+                                    <path d="M67 78 C67 54, 133 54, 133 78 C122 65, 110 63, 100 69 C90 63, 78 65, 67 78 Z" fill="#180c24"/>
+                                    
+                                    <!-- Golden Medieval Circlet / Royal Tiara -->
+                                    <path d="M70 62 L81 47 L91 57 L100 40 L109 57 L119 47 L130 62 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5" stroke-linejoin="round"/>
+                                    <!-- Amethyst Royal Gem in Tiara -->
+                                    <circle cx="100" cy="53" r="4" fill="#9333ea" stroke="#fef08a" stroke-width="1"/>
+                                    
+                                    <!-- Golden Forest Scepter with Glowing Violet Orb -->
+                                    <line x1="152" y1="186" x2="166" y2="94" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                                    <circle cx="166" cy="90" r="9" fill="#a855f7" opacity="0.85"/>
+                                    <circle cx="166" cy="90" r="4.5" fill="#fef08a"/>
+                                </svg>
+                            </div>
+                            <span class="mt-3 px-3.5 py-1 rounded-full bg-purple-900/90 border border-gold-400/50 text-gold-300 text-xs font-bold tracking-wide shadow">
+                                👑 Princess Amara
+                            </span>
+                        </div>
+
+                        <!-- Right Side: Interactive Royal Decree Dialogue Preview -->
+                        <div class="flex-1 w-full">
+                            <div class="speech-bubble rounded-2xl p-6 sm:p-7 shadow-xl mb-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                    <span id="dialogue-tag" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-purple-500/25 text-gold-300 border border-gold-400/40">
+                                        Royal Decree &amp; Rules
+                                    </span>
+                                    <span class="text-xs text-purple-200/65">Select a scroll below to hear her proclamation</span>
+                                </div>
+                                <p id="princess-dialogue-text" class="font-medieval text-lg sm:text-xl text-purple-50 leading-relaxed">
+                                    "Hail, brave traveler! Heed the ancient laws of our twilight wood: Water quenches Fire, Fire consumes Plant, and Plant drinks Water. Choose thy element and let the duel commence!"
+                                </p>
+                            </div>
+
+                            <!-- Dialogue Switcher Pills -->
+                            <div class="flex flex-wrap gap-2.5">
+                                <button onclick="setPrincessDialogue('rules')" class="dialogue-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gold-400 text-realm-950 shadow transition-all" data-mode="rules">
+                                    📜 Explain the Rules
+                                </button>
+                                <button onclick="setPrincessDialogue('win')" class="dialogue-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-realm-800 hover:bg-realm-700 text-purple-100 border border-purple-400/35 transition-all" data-mode="win">
+                                    🏆 Victory!
+                                </button>
+                                <button onclick="setPrincessDialogue('lose')" class="dialogue-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-realm-800 hover:bg-realm-700 text-purple-100 border border-purple-400/35 transition-all" data-mode="lose">
+                                    🛡️ Defeat
+                                </button>
+                                <button onclick="setPrincessDialogue('tie')" class="dialogue-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-realm-800 hover:bg-realm-700 text-purple-100 border border-purple-400/35 transition-all" data-mode="tie">
+                                    ⚖️ A Tie!
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ELEMENTAL RULES & TRIANGLE OF POWER -->
+        <section id="elemental-rules" class="py-16 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-12">
+                    <span class="text-purple-300 font-semibold text-xs uppercase tracking-widest">Ancient Codex</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">The Three Laws of Elemental Magic</h2>
+                    <p class="text-purple-100/80 max-w-xl mx-auto mt-3 text-sm sm:text-base">
+                        Each primal force commands dominion over one rival while yielding to another. Outwit your challenger in the forest clearing!
+                    </p>
+                </div>
+
+                <!-- 3 Elemental Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <!-- Water Card -->
+                    <div class="medieval-panel rounded-3xl p-6 border-t-4 border-t-sky-400 hover:-translate-y-1.5 transition-transform duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-3xl mb-4">
+                            💧
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-sky-300 mb-2">Water</h3>
+                        <div class="inline-block px-3 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs font-bold mb-3">
+                            WATER BEATS FIRE
+                        </div>
+                        <p class="text-purple-100/80 text-sm leading-relaxed">
+                            Call forth rushing woodland rivers and enchanted rain to extinguish roaring flames. Yet beware—thirsty roots will drink Water dry!
+                        </p>
+                    </div>
+
+                    <!-- Fire Card -->
+                    <div class="medieval-panel rounded-3xl p-6 border-t-4 border-t-orange-500 hover:-translate-y-1.5 transition-transform duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-3xl mb-4">
+                            🔥
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-orange-300 mb-2">Fire</h3>
+                        <div class="inline-block px-3 py-1 rounded-lg bg-orange-500/15 border border-orange-400/30 text-orange-200 text-xs font-bold mb-3">
+                            FIRE BEATS PLANT
+                        </div>
+                        <p class="text-purple-100/80 text-sm leading-relaxed">
+                            Summon dragon embers and wild sparks that reduce creeping vines and leaves to ash. Guard against surging tides of Water!
+                        </p>
+                    </div>
+
+                    <!-- Plant Card -->
+                    <div class="medieval-panel rounded-3xl p-6 border-t-4 border-t-emerald-400 hover:-translate-y-1.5 transition-transform duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-3xl mb-4">
+                            🌿
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-emerald-300 mb-2">Plant</h3>
+                        <div class="inline-block px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-bold mb-3">
+                            PLANT BEATS WATER
+                        </div>
+                        <p class="text-purple-100/80 text-sm leading-relaxed">
+                            Awaken ancient forest roots that absorb Water to bloom in unstoppable strength. Keep clear of scorching Fire!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visual Triangle Cycle Diagram -->
+                <div class="medieval-panel rounded-3xl p-6 sm:p-8 text-center max-w-2xl mx-auto border border-gold-400/30">
+                    <h4 class="font-display text-lg font-bold text-gold-300 mb-4">⚜️ Circle of Victory ⚜️</h4>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 text-sm sm:text-base font-semibold">
+                        <span class="px-4 py-2 rounded-xl bg-sky-950/90 border border-sky-400/40 text-sky-300">💧 Water</span>
+                        <span class="text-gold-400 text-xs uppercase tracking-wider font-bold">── vanquishes ──▶</span>
+                        <span class="px-4 py-2 rounded-xl bg-orange-950/90 border border-orange-400/40 text-orange-300">🔥 Fire</span>
+                        <span class="text-gold-400 text-xs uppercase tracking-wider font-bold">── vanquishes ──▶</span>
+                        <span class="px-4 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400/40 text-emerald-300">🌿 Plant</span>
+                        <span class="text-gold-400 text-xs uppercase tracking-wider font-bold">── vanquishes ──▶</span>
+                        <span class="px-4 py-2 rounded-xl bg-sky-950/90 border border-sky-400/40 text-sky-300">💧 Water</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE MINI PRACTICE DUEL -->
+        <section id="practice-duel" class="py-16 px-4 sm:px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="medieval-panel medieval-crest-border rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                    <div class="text-center mb-8">
+                        <span class="inline-block px-3 py-1 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-300 text-xs font-bold uppercase tracking-wider mb-2">
+                            Royal Training Grounds
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Spar Before Entering the Official Realm!</h2>
+                        <p class="text-purple-100/80 text-sm sm:text-base mt-2">
+                            Select an element below while Princess Amara judges your duel in the twilight clearing.
+                        </p>
+                    </div>
+
+                    <!-- Scoreboard -->
+                    <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8 text-center">
+                        <div class="bg-realm-950/90 rounded-2xl p-3 border border-emerald-500/30">
+                            <div class="text-xs text-emerald-300/80 uppercase font-semibold">Thy Wins</div>
+                            <div id="score-player" class="text-2xl font-extrabold text-emerald-400">0</div>
+                        </div>
+                        <div class="bg-realm-950/90 rounded-2xl p-3 border border-gold-400/30">
+                            <div class="text-xs text-gold-300/80 uppercase font-semibold">Draws</div>
+                            <div id="score-ties" class="text-2xl font-extrabold text-gold-300">0</div>
+                        </div>
+                        <div class="bg-realm-950/90 rounded-2xl p-3 border border-rose-500/30">
+                            <div class="text-xs text-rose-300/80 uppercase font-semibold">Rival Wins</div>
+                            <div id="score-cpu" class="text-2xl font-extrabold text-rose-400">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Princess Announcer Banner -->
+                    <div class="bg-realm-950/95 border border-gold-400/45 rounded-2xl p-4 sm:p-5 mb-8 flex items-center gap-4 shadow-inner">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-700 to-realm-950 border border-gold-400/60 flex items-center justify-center text-2xl shrink-0 shadow">
+                            👑
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-gold-400">Princess Amara's Verdict</div>
+                            <p id="duel-announcer" class="font-medieval text-base sm:text-lg text-purple-50 mt-0.5">
+                                "Choose Fire, Plant, or Water below—prove thy wisdom before the throne!"
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Battle Arena Display -->
+                    <div id="arena-display" class="hidden grid-cols-3 items-center gap-4 max-w-md mx-auto mb-8 text-center">
+                        <div class="p-4 rounded-2xl bg-realm-900/95 border border-purple-400/40">
+                            <div class="text-xs text-purple-300 mb-1">Thy Element</div>
+                            <div id="player-pick-icon" class="text-4xl">🔥</div>
+                            <div id="player-pick-name" class="text-sm font-bold text-white mt-1">Fire</div>
+                        </div>
+                        <div class="font-display font-black text-xl text-gold-400">VS</div>
+                        <div class="p-4 rounded-2xl bg-realm-900/95 border border-purple-400/40">
+                            <div class="text-xs text-purple-300 mb-1">Rival Knight</div>
+                            <div id="cpu-pick-icon" class="text-4xl">🌿</div>
+                            <div id="cpu-pick-name" class="text-sm font-bold text-white mt-1">Plant</div>
+                        </div>
+                    </div>
+
+                    <!-- Element Choice Buttons -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg mx-auto mb-8">
+                        <button onclick="playPracticeRound('fire')" class="group p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-orange-950/80 to-realm-950 hover:from-orange-900/80 hover:to-purple-950 border border-orange-500/45 hover:border-gold-400 transition-all active:scale-95 flex flex-col items-center shadow-lg">
+                            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform">🔥</span>
+                            <span class="font-display font-bold text-orange-200 mt-2 text-sm sm:text-base">Fire</span>
+                        </button>
+
+                        <button onclick="playPracticeRound('plant')" class="group p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-emerald-950/80 to-realm-950 hover:from-emerald-900/80 hover:to-purple-950 border border-emerald-500/45 hover:border-gold-400 transition-all active:scale-95 flex flex-col items-center shadow-lg">
+                            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform">🌿</span>
+                            <span class="font-display font-bold text-emerald-200 mt-2 text-sm sm:text-base">Plant</span>
+                        </button>
+
+                        <button onclick="playPracticeRound('water')" class="group p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-sky-950/80 to-realm-950 hover:from-sky-900/80 hover:to-purple-950 border border-sky-500/45 hover:border-gold-400 transition-all active:scale-95 flex flex-col items-center shadow-lg">
+                            <span class="text-3xl sm:text-4xl group-hover:scale-110 transition-transform">💧</span>
+                            <span class="font-display font-bold text-sky-200 mt-2 text-sm sm:text-base">Water</span>
+                        </button>
+                    </div>
+
+                    <!-- Direct Launch CTA inside Practice Section -->
+                    <div class="text-center pt-5 border-t border-gold-400/20">
+                        <p class="text-xs sm:text-sm text-purple-200/80 mb-4">
+                            Ready to play the complete Logiscool game with custom sprites, animations, and Scoolcode magic?
+                        </p>
+                        <a href="https://scoolcode.com/ide/6b099300ba6fcccd66a6a3ce?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6b099300ba6fcccd66a6a3ce" 
+                           target="_blank" 
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-gold-400 text-realm-950 font-extrabold text-sm sm:text-base shadow-lg border border-gold-200 hover:brightness-110 active:scale-95 transition-all">
+                            <span>🏰 Launch Full Game in Logiscool Scoolcode</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-gold-400/25 bg-realm-950/95 py-12 px-4 sm:px-6 mt-8">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+            <div>
+                <div class="flex items-center justify-center md:justify-start gap-2 mb-2">
+                    <span class="text-xl">⚜️</span>
+                    <span class="font-display font-bold text-lg text-white">Fire, Plant, Water</span>
+                </div>
+                <p class="text-sm text-purple-200/75 max-w-md">
+                    An original medieval forest Rock-Paper-Scissors quest crafted with imagination and code in <strong class="text-gold-300">Logiscool Scoolcode</strong>.
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+                <a href="https://scoolcode.com/ide/6b099300ba6fcccd66a6a3ce?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6b099300ba6fcccd66a6a3ce" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-realm-950 font-extrabold text-sm shadow-lg border border-gold-200 hover:scale-105 active:scale-95 transition-all">
+                    <span>Launch Game in Scoolcode</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Script -->
+    <script>
+        const GAME_URL = "https://scoolcode.com/ide/6b099300ba6fcccd66a6a3ce?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6b099300ba6fcccd66a6a3ce";
+
+        // 1. Generate Enchanted Purple & Gold Fireflies
+        function createFireflies() {
+            const container = document.getElementById('fireflies-container');
+            const count = 24;
+            for (let i = 0; i < count; i++) {
+                const fly = document.createElement('div');
+                fly.className = 'firefly';
+                const size = Math.random() * 4 + 2;
+                fly.style.width = `${size}px`;
+                fly.style.height = `${size}px`;
+                fly.style.left = `${Math.random() * 100}vw`;
+                fly.style.background = Math.random() > 0.45 ? '#c084fc' : '#facc15';
+                fly.style.boxShadow = `0 0 ${size * 3.5}px ${fly.style.background}`;
+                fly.style.animationDuration = `${Math.random() * 12 + 10}s`;
+                fly.style.animationDelay = `${Math.random() * 10}s`;
+                container.appendChild(fly);
+            }
+        }
+
+        // 2. Copy Direct Game Link Helper
+        function copyGameLink() {
+            const tempInput = document.createElement('input');
+            tempInput.value = GAME_URL;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                const copyText = document.getElementById('copy-text');
+                const copyIcon = document.getElementById('copy-icon');
+                copyText.textContent = 'Copied!';
+                copyIcon.textContent = '✅';
+                setTimeout(() => {
+                    copyText.textContent = 'Copy Link';
+                    copyIcon.textContent = '📜';
+                }, 2200);
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // 3. Black Royal Forest Princess Dialogue Switcher
+        const princessLines = {
+            rules: {
+                tag: "Royal Decree & Rules",
+                text: '"Hail, brave traveler! Heed the ancient laws of our twilight wood: Water quenches Fire, Fire consumes Plant, and Plant drinks Water. Choose thy element and let the duel commence!"',
+                mouth: "M92 104 Q100 112 108 104"
+            },
+            win: {
+                tag: "Royal Proclamation: Victory",
+                text: '"Huzzah! Thy elemental mastery shines across the kingdom—thou hast WON this noble duel!"',
+                mouth: "M90 102 Q100 115 110 102"
+            },
+            lose: {
+                tag: "Royal Proclamation: Defeat",
+                text: '"Alas, thy rival’s magic prevailed this round—thou hast LOST! Rally thy courage and strike again."',
+                mouth: "M92 109 Q100 102 108 109"
+            },
+            tie: {
+                tag: "Royal Proclamation: Stalemate",
+                text: '"Both champions summoned equal might! It is a TIE—draw thy magic once more to decide the victor!"',
+                mouth: "M92 106 L108 106"
+            }
+        };
+
+        function setPrincessDialogue(mode) {
+            const data = princessLines[mode];
+            if (!data) return;
+
+            document.getElementById('dialogue-tag').textContent = data.tag;
+            document.getElementById('princess-dialogue-text').textContent = data.text;
+            document.getElementById('princess-mouth').setAttribute('d', data.mouth);
+
+            document.querySelectorAll('.dialogue-btn').forEach(btn => {
+                if (btn.dataset.mode === mode) {
+                    btn.className = "dialogue-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gold-400 text-realm-950 shadow transition-all";
+                } else {
+                    btn.className = "dialogue-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-realm-800 hover:bg-realm-700 text-purple-100 border border-purple-400/35 transition-all";
+                }
+            });
+        }
+
+        // 4. Interactive Practice Duel Logic
+        let playerScore = 0;
+        let cpuScore = 0;
+        let tieScore = 0;
+
+        const elementMeta = {
+            fire: { icon: '🔥', name: 'Fire', beats: 'plant' },
+            plant: { icon: '🌿', name: 'Plant', beats: 'water' },
+            water: { icon: '💧', name: 'Water', beats: 'fire' }
+        };
+
+        function playPracticeRound(playerChoice) {
+            const choices = ['fire', 'plant', 'water'];
+            const cpuChoice = choices[Math.floor(Math.random() * choices.length)];
+
+            const arena = document.getElementById('arena-display');
+            arena.classList.remove('hidden');
+            arena.classList.add('grid');
+
+            document.getElementById('player-pick-icon').textContent = elementMeta[playerChoice].icon;
+            document.getElementById('player-pick-name').textContent = elementMeta[playerChoice].name;
+            document.getElementById('cpu-pick-icon').textContent = elementMeta[cpuChoice].icon;
+            document.getElementById('cpu-pick-name').textContent = elementMeta[cpuChoice].name;
+
+            const announcer = document.getElementById('duel-announcer');
+
+            if (playerChoice === cpuChoice) {
+                tieScore++;
+                document.getElementById('score-ties').textContent = tieScore;
+                announcer.innerHTML = `<span class="text-gold-300 font-bold">It is a Tie!</span> Both summoned <strong>${elementMeta[playerChoice].name}</strong>. The twilight realm stands in balance!`;
+            } else if (elementMeta[playerChoice].beats === cpuChoice) {
+                playerScore++;
+                document.getElementById('score-player').textContent = playerScore;
+                announcer.innerHTML = `<span class="text-emerald-300 font-bold">Thou Hast Won!</span> Thy <strong>${elementMeta[playerChoice].name}</strong> vanquished <strong>${elementMeta[cpuChoice].name}</strong>!`;
+            } else {
+                cpuScore++;
+                document.getElementById('score-cpu').textContent = cpuScore;
+                announcer.innerHTML = `<span class="text-rose-300 font-bold">Thou Hast Lost!</span> Thy rival's <strong>${elementMeta[cpuChoice].name}</strong> overcame <strong>${elementMeta[playerChoice].name}</strong>.`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', createFireflies);
+    </script>
+</body>
+</html>
